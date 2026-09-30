@@ -55,7 +55,6 @@ public class Pedido {
 		return soma;
 	}
 	
-	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("DADOS DO PEDIDO: \n");
