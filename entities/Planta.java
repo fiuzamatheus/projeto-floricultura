@@ -1,63 +1,66 @@
 package cadastro_floricultura.entities;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class Planta {
-	
+
 	private String tipo;
-	private Double preco;
-	private Integer quantidade;
-	
+	private BigDecimal preco;
+	private int quantidade;
+
 	public Planta() {
-		
+
 	}
 
-	public Planta(String tipo, Double preco, Integer quantidade) {
-		this.tipo = tipo;
-		this.preco = preco;
-		this.quantidade = quantidade;
-		
+	public Planta(String tipo, BigDecimal preco, int quantidade) {
+		setTipo(tipo);
+		setPreco(preco);
+		setQuantidade(quantidade);
 	}
-	
 
 	public String getTipo() {
 		return tipo;
 	}
 
 	public void setTipo(String tipo) {
-		this.tipo = tipo;
+		if (tipo == null || tipo.trim().isEmpty()) {
+			throw new IllegalArgumentException("Tipo da planta não pode ser vazio.");
+		}
+		this.tipo = tipo.trim();
 	}
 
-	public Double getPreco() {
+	public BigDecimal getPreco() {
 		return preco;
 	}
 
-	public void setPreco(Double preco) {
-		this.preco = preco;
+	public void setPreco(BigDecimal preco) {
+		if (preco == null || preco.compareTo(BigDecimal.ZERO) < 0) {
+			throw new IllegalArgumentException("Preço não pode ser negativo.");
+		}
+		this.preco = preco.setScale(2, RoundingMode.HALF_UP);
 	}
-	
-	public Integer getQuantidade() {
+
+	public int getQuantidade() {
 		return quantidade;
 	}
 
-	public void setQuantidade(Integer quantidade) {
+	public void setQuantidade(int quantidade) {
+		if (quantidade <= 0) {
+			throw new IllegalArgumentException("Quantidade deve ser maior que zero.");
+		}
 		this.quantidade = quantidade;
 	}
-	
-	public double subTotal() {
-		return preco * quantidade;
-	}
-		
-	@Override
-	public String toString() {
-		return "TIPO: " 
-				+ tipo
-				+ " | "
-				+ "PREÇO: R$"
-				+ String.format("%.2f", preco)
-				+ " | "
-				+ "QUANTIDADE: "
-				+ 	quantidade + "\n"
-				+ "SUBTOTAL: R$"
-				+ String.format("%.2f", subTotal());
+
+	public BigDecimal subTotal() {
+		return preco.multiply(BigDecimal.valueOf(quantidade));
 	}
 
+	@Override
+	public String toString() {
+		return "TIPO: " + tipo
+				+ " | PREÇO: R$" + preco.setScale(2, RoundingMode.HALF_UP).toPlainString()
+				+ " | QUANTIDADE: " + quantidade
+				+ "\nSUBTOTAL: R$" + subTotal().setScale(2, RoundingMode.HALF_UP).toPlainString();
+	}
 }
