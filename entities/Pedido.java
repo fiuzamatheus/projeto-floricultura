@@ -1,33 +1,37 @@
 package cadastro_floricultura.entities;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 public class Pedido {
-	
-	SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-	
+
+	private static final SimpleDateFormat SDF = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+
 	private Date data;
 	private Cliente cliente;
 	private List<Planta> plantas = new ArrayList<Planta>();
-	
+
 	public Pedido() {
-		
+
 	}
 
 	public Pedido(Date data, Cliente cliente) {
-		this.data = data;
-		this.cliente = cliente;
+		setData(data);
+		setCliente(cliente);
 	}
-
 
 	public Date getData() {
 		return data;
 	}
 
 	public void setData(Date data) {
+		if (data == null) {
+			throw new IllegalArgumentException("Data não pode ser nula.");
+		}
 		this.data = data;
 	}
 
@@ -36,43 +40,45 @@ public class Pedido {
 	}
 
 	public void setCliente(Cliente cliente) {
+		if (cliente == null) {
+			throw new IllegalArgumentException("Cliente não pode ser nulo.");
+		}
 		this.cliente = cliente;
 	}
 
 	public void addPlanta(Planta planta) {
+		if (planta == null) {
+			throw new IllegalArgumentException("Planta não pode ser nula.");
+		}
 		plantas.add(planta);
 	}
 
 	public void removePlanta(Planta planta) {
-		plantas.remove(planta);
-	}
-	
-	public double valorTotal() {
-		double soma = 0;
-		for(Planta p : plantas) {
-			soma += p.subTotal();
+		if (planta == null || !plantas.remove(planta)) {
+			throw new IllegalArgumentException("Planta não pertence ao pedido.");
 		}
-		return soma;
 	}
-	
+
+	public BigDecimal valorTotal() {
+		BigDecimal total = BigDecimal.ZERO;
+		for (Planta p : plantas) {
+			total = total.add(p.subTotal());
+		}
+		return total;
+	}
+
+	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("DADOS DO PEDIDO: \n");
-		sb.append("\n");
-		sb.append("DATA: " + sdf.format(data) + "\n");
-		sb.append(cliente + "\n");
-		sb.append("\n");
-		sb.append("PLANTAS: " + "\n");
-		for(Planta pl : plantas) {
-			sb.append(pl + "\n");
+		sb.append("DATA: " + SDF.format(data) + "\n");
+		sb.append(cliente.toString()).append("\n");
+		sb.append("\nPLANTAS: \n");
+		for (Planta pl : plantas) {
+			sb.append(pl).append("\n");
 		}
-		sb.append("\n");
-		sb.append("VALOR TOTAL: R$");
-		sb.append(String.format("%.2f", valorTotal()));
+		sb.append("\nVALOR TOTAL: R$");
+		sb.append(valorTotal().setScale(2, RoundingMode.HALF_UP).toPlainString());
 		return sb.toString();
-		
-		
-		
 	}
-
 }
